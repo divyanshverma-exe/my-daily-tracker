@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07110d">
+<title>My Daily Tracker</title>\n<link rel="manifest" href="./manifest.webmanifest">\n<link rel="apple-touch-icon" href="">
+<style>
+:root{color-scheme:dark;--bg:#07110d;--panel:#101d16;--panel2:#16251c;--line:#294334;--green:#1f8a55;--green2:#a6efbd;--red:#9d3b43;--red2:#ffc1c5;--muted:#91a398;--text:#edf6ef}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1b3b29 0%,#0b1710 42%,var(--bg) 78%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:480px;margin:0 auto;padding:22px 0 36px}.eyebrow{color:#9fcaad;letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:700}.head{display:flex;justify-content:space-between;align-items:center;margin:7px 0 20px}.head h1{font-size:27px;line-height:1.1;margin:5px 0 0;letter-spacing:-.04em}.moon{width:42px;height:42px;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;background:#102219;color:#b9e8c7;font-size:20px}
+.card{background:linear-gradient(145deg,rgba(22,37,28,.97),rgba(11,23,16,.98));border:1px solid var(--line);border-radius:22px;padding:17px;box-shadow:0 18px 45px #0005;margin-bottom:14px}
+.tasklabel{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}.taskrow{display:flex;gap:8px;margin-top:9px}.taskrow input{min-width:0;flex:1;background:#09140e;border:1px solid #355441;color:var(--text);border-radius:12px;padding:12px;font-size:16px;outline:none}.taskrow button,.nav button{border:1px solid #355441;background:#183323;color:#dff6e5;border-radius:12px;padding:10px 13px;font-weight:650}
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px;background:#0b1710;border:1px solid #284432;border-radius:15px}.status small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.status strong{font-size:16px}.statusIcon{font-size:22px}
+.actions{display:flex;gap:9px;margin-top:12px}.actions button{flex:1;border:0;border-radius:13px;padding:13px 8px;font-weight:750;font-size:14px}.done{background:#176b43;color:#eaffef}.notdone{background:#642b32;color:#ffe8e9}.actions button:disabled{opacity:.42}
+.monthhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.monthhead h2{font-size:18px;margin:0}.nav{display:flex;gap:7px}.nav button{padding:7px 11px}.week,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.week div{text-align:center;color:#82968a;font-size:11px;font-weight:700;padding:4px 0}.day{aspect-ratio:1;border:1px solid #263b2e;border-radius:12px;background:#0b1710;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#dbe9de;font-weight:650;position:relative}.day .mark{font-size:13px;line-height:1}.day.doneDay{background:#155b3b;border-color:#27895b;color:#edfff2}.day.noDay{background:#54272d;border-color:#87434b;color:#ffecef}.day.today{outline:2px solid #b5e9c2;outline-offset:2px}.day.future{opacity:.34}.day.empty{visibility:hidden}.day.locked{cursor:default}.day.current{cursor:pointer}.day.current:active{transform:scale(.96)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:14px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0b1710;border:1px solid #263b2e;border-radius:15px;padding:13px}.stat strong{font-size:23px;display:block}.stat span{color:var(--muted);font-size:12px}.bar{height:8px;background:#26372c;border-radius:20px;overflow:hidden;margin-top:12px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#23794b,#a2e9b5);border-radius:20px;width:0}
+.note{font-size:11px;color:#82968a;line-height:1.5;text-align:center;margin:15px 10px}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e7f7eb;color:#102318;padding:10px 15px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">A quiet record of consistency</div>
+  <div class="head"><div><h1>My Daily Tracker</h1><div style="color:var(--muted);font-size:13px;margin-top:5px">One day. One choice. No rewrites.</div></div><div class="moon">✦</div></div>
+  <section class="card">
+    <div class="tasklabel">What are you tracking?</div>
+    <div class="taskrow"><input id="task" maxlength="48" placeholder="Choose this later…" aria-label="Activity name"><button id="saveTask">Save</button></div>
+    <div class="status"><div><small id="todayDate"></small><strong id="todayStatus">Not marked yet</strong></div><div class="statusIcon" id="todayIcon">◷</div></div>
+    <div class="actions"><button class="done" id="markDone">✓ &nbsp; Done</button><button class="notdone" id="markNo">✕ &nbsp; Not Done</button></div>
+  </section>
+  <section class="card">
+    <div class="monthhead"><h2 id="monthTitle"></h2><div class="nav"><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div>
+    <div class="week"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
+    <div class="calendar" id="calendar" style="margin-top:7px"></div>
+    <div class="legend"><span><i class="dot" style="background:#27895b"></i>Done</span><span><i class="dot" style="background:#87434b"></i>Not done</span><span><i class="dot" style="background:#52675a"></i>Upcoming</span></div>
+  </section>
+  <section class="card">
+    <div class="tasklabel" style="margin-bottom:12px">This month's record</div>
+    <div class="stats"><div class="stat"><strong id="doneCount">0</strong><span>Days completed</span></div><div class="stat"><strong id="rate">0%</strong><span>Completion rate</span></div></div>
+    <div class="bar"><i id="progress"></i></div>
+    <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:7px"><span id="decided">0 days decided</span><span id="monthDays">0 days</span></div>
+  </section>
+  <p class="note">Only today can be changed. At local midnight, an unmarked day becomes Not Done and locks automatically. Past days cannot be edited. Your data stays in this browser on this device.</p>
+</main>
+<div class="toast" id="toast">Saved</div>
+<script>
+const $=id=>document.getElementById(id);
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+let data={};try{data=JSON.parse(localStorage.getItem('daily-tracker-v1')||'{}')}catch(e){}
+let task=localStorage.getItem('daily-tracker-task')||'';
+let viewed=new Date();viewed=new Date(viewed.getFullYear(),viewed.getMonth(),1);
+$('task').value=task;
+function save(){localStorage.setItem('daily-tracker-v1',JSON.stringify(data))}
+function rollForward(){
+ const now=todayKey();
+ // Fill every missed calendar day through yesterday as Not Done.
+ const last=localStorage.getItem('daily-tracker-last-open');
+ let start=last?parse(last):new Date();
+ if(!last) start=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()-1);
+ const end=parse(now);
+ for(let d=new Date(start.getFullYear(),start.getMonth(),start.getDate());d<end;d.setDate(d.getDate()+1)){
+   const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+   if(!data[k]) data[k]='no';
+ }
+ localStorage.setItem('daily-tracker-last-open',now);save();
+}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1400)}
+function mark(value){const k=todayKey();if(data[k])return;data[k]=value;save();render();toast(value==='yes'?'Marked Done':'Marked Not Done')}
+function render(){
+ rollForward();
+ const now=todayKey(), status=data[now];
+ $('todayDate').textContent=parse(now).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ $('todayStatus').textContent=status==='yes'?'Done':status==='no'?'Not Done':'Not marked yet';
+ $('todayIcon').textContent=status==='yes'?'✓':status==='no'?'✕':'◷';
+ $('markDone').disabled=!!status;$('markNo').disabled=!!status;
+ $('task').value=task;
+ const y=viewed.getFullYear(),m=viewed.getMonth(),first=new Date(y,m,1),count=new Date(y,m+1,0).getDate();
+ $('monthTitle').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ $('next').disabled=(y===new Date().getFullYear()&&m===new Date().getMonth());
+ const offset=(first.getDay()+6)%7,cal=$('calendar');cal.innerHTML='';
+ for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';cal.appendChild(e)}
+ let done=0,decided=0;
+ for(let day=1;day<=count;day++){
+  const k=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,st=data[k],isToday=k===now,isFuture=k>now;
+  if(st==='yes')done++;if(st)decided++;
+  const b=document.createElement('div');b.className='day'+(st==='yes'?' doneDay':st==='no'?' noDay':isFuture?' future':'')+(isToday?' today':'')+(!isToday?' locked':'')+(isToday&&!st?' current':'');
+  const n=document.createElement('span');n.textContent=day;b.appendChild(n);
+  const mark=document.createElement('span');mark.className='mark';mark.textContent=st==='yes'?'✓':st==='no'?'✕':isFuture?'·':'';b.appendChild(mark);
+  if(isToday&&!st){b.title='Tap to mark today';b.addEventListener('click',()=>{const choose=confirm('Mark today as Done? Choose Cancel to mark Not Done.');markToday(choose)})}
+  cal.appendChild(b);
+ }
+ const pct=decided?Math.round(done/decided*100):0;
+ $('doneCount').textContent=done;$('rate').textContent=pct+'%';$('progress').style.width=pct+'%';$('decided').textContent=decided+' days decided';$('monthDays').textContent=count+' days';
+}
+function markToday(yes){mark(yes?'yes':'no')}
+$('markDone').addEventListener('click',()=>mark('yes'));
+$('markNo').addEventListener('click',()=>mark('no'));
+$('saveTask').addEventListener('click',()=>{task=$('task').value.trim();localStorage.setItem('daily-tracker-task',task);toast('Activity name saved')});
+$('prev').addEventListener('click',()=>{viewed=new Date(viewed.getFullYear(),viewed.getMonth()-1,1);render()});
+$('next').addEventListener('click',()=>{const n=new Date(viewed.getFullYear(),viewed.getMonth()+1,1),t=new Date();if(n<=new Date(t.getFullYear(),t.getMonth(),1)){viewed=n;render()}});
+render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+setInterval(()=>{const now=todayKey();if(localStorage.getItem('daily-tracker-last-open')!==now)render()},15000);
+</script>
+</body></html>
